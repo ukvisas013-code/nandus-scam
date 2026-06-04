@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MONEY HEIST: The Nandu's World Saga - Ultimate Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mh-red: #E50914; 
+      --mh-dark: #0A0A0A;
+      --mh-black: #000000;
+      --mh-white: #F5F5F5;
+      --mh-grey: #9ca3af;
+      --mh-border: rgba(229, 9, 20, 0.4);
+      --mh-card-bg: rgba(12, 12, 12, 0.85);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--mh-black);
+      background-image: radial-gradient(circle at 15% 50%, rgba(229,9,20,0.1), transparent 40%), 
+                        radial-gradient(circle at 85% 80%, rgba(229,9,20,0.06), transparent 40%), 
+                        linear-gradient(180deg, #070707 0%, #000 100%);
+      color: var(--mh-white);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Grid texture */
+    .bg-texture {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    #deck {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      padding: 12px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--mh-border);
+      background: rgba(0,0,0,0.95);
+      z-index: 10;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 2rem;
+      letter-spacing: 2px;
+    }
+    .logo span { color: var(--mh-red); }
+
+    .nav-panel {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 70%;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid #333;
+      color: var(--mh-grey);
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      letter-spacing: 1px;
+    }
+    .nav-btn.active, .nav-btn:hover {
+      background: var(--mh-red);
+      color: white;
+      border-color: var(--mh-red);
+    }
+
+    /* Slides Container */
+    main {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: scale(0.98) translateY(10px);
+      display: flex;
+      flex-direction: column;
+      padding: 40px 60px 140px 60px; /* extra bottom padding for voiceover */
+      overflow-y: auto;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Scrollbar */
+    .slide::-webkit-scrollbar { width: 6px; }
+    .slide::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+    .slide::-webkit-scrollbar-thumb { background: var(--mh-red); border-radius: 10px; }
+
+    /* Typography */
+    h1 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      letter-spacing: 4px;
+      line-height: 1;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+    }
+    h2 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(2rem, 3.5vw, 3.2rem);
+      letter-spacing: 2px;
+      color: var(--mh-red);
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--mh-red);
+      padding-bottom: 5px;
+      display: inline-block;
+    }
+    h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--mh-grey);
+      margin-bottom: 25px;
+      max-width: 800px;
+      line-height: 1.5;
+    }
+
+    /* Components */
+    .content-box {
+      background: var(--mh-card-bg);
+      border-left: 5px solid var(--mh-red);
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      margin-bottom: 25px;
+      max-width: 1000px;
+      backdrop-filter: blur(5px);
+      position: relative;
+    }
+
+    /* Stamp */
+    .stamp {
+      position: absolute;
+      top: -15px;
+      right: -15px;
+      border: 3px solid var(--mh-red);
+      color: var(--mh-red);
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.5rem;
+      padding: 5px 15px;
+      transform: rotate(15deg);
+      letter-spacing: 2px;
+      background: rgba(0,0,0,0.8);
+      z-index: 2;
+    }
+
+    /* Timelines */
+    .timeline {
+      border-left: 2px solid var(--mh-red);
+      padding-left: 25px;
+      margin: 15px 0 25px 5px;
+      position: relative;
+    }
+    .tl-item {
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .tl-item:last-child { margin-bottom: 0; }
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: -32px;
+      top: 4px;
+      width: 12px;
+      height: 12px;
+      background: var(--mh-black);
+      border: 2px solid var(--mh-red);
+      border-radius: 50%;
+      z-index: 1;
+    }
+    .tl-date {
+      color: var(--mh-red);
+      font-weight: bold;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+    .tl-desc {
+      color: #e5e5e5;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* Source Links Strip */
+    .source-strip {
+      background: rgba(20,20,20,0.9);
+      border: 1px solid #333;
+      padding: 10px 15px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--mh-grey);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .source-strip strong { color: #fff; font-family: 'Bebas Neue', cursive; letter-spacing: 1px; font-size: 1rem;}
+    .source-strip a { color: #ffb4b8; text-decoration: none; transition: 0.2s; }
+    .source-strip a:hover { color: var(--mh-red); text-decoration: underline; }
+
+    /* Lists */
+    ul { list-style: none; margin-bottom: 15px;}
+    li {
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      padding-left: 20px;
+      position: relative;
+    }
+    li::before {
+      content: '►';
+      position: absolute;
+      left: 0;
+      color: var(--mh-red);
+      font-size: 0.9rem;
+      top: 3px;
+    }
+    .highlight { color: var(--mh-red); font-weight: 700; }
+
+    /* Layouts */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1100px; }
+
+    /* Voiceover Script Pane */
+    .vo-container {
+      position: absolute;
+      bottom: 60px; /* Above footer */
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 900px;
+      background: rgba(5, 5, 5, 0.95);
+      border: 1px solid #333;
+      border-top: 3px solid var(--mh-red);
+      padding: 15px 25px;
+      z-index: 100;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.8);
+      display: none; /* Toggled via JS */
+      border-radius: 8px 8px 0 0;
+    }
+    .vo-container.active {
+      display: block;
+      animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translate(-50%, 20px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .vo-label {
+      color: var(--mh-red);
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .vo-close {
+      cursor: pointer;
+      color: var(--mh-grey);
+      font-family: sans-serif;
+      font-size: 1rem;
+    }
+    .vo-close:hover { color: #fff; }
+    .vo-text {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.05rem;
+      color: #d1d5db;
+      line-height: 1.6;
+      max-height: 120px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+    .vo-text::-webkit-scrollbar { width: 4px; }
+    .vo-text::-webkit-scrollbar-thumb { background: #555; }
+
+    /* Footer / Controls */
+    footer {
+      padding: 10px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.95);
+      border-top: 1px solid #222;
+      z-index: 10;
+      position: relative;
+    }
+    .footer-left { display: flex; align-items: center; gap: 20px; }
+    .btn-vo-toggle {
+      background: #111;
+      border: 1px solid var(--mh-red);
+      color: #fff;
+      font-family: 'Bebas Neue', cursive;
+      padding: 5px 15px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .btn-vo-toggle:hover, .btn-vo-toggle.active { background: var(--mh-red); }
+
+    .controls { display: flex; gap: 10px; }
+    .controls button {
+      background: transparent;
+      border: 2px solid var(--mh-grey);
+      color: var(--mh-white);
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.3rem;
+      padding: 4px 20px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .controls button:hover { border-color: var(--mh-red); color: var(--mh-red); }
+    .progress-bar {
+      position: absolute;
+      top: 0; left: 0; height: 3px;
+      background: var(--mh-red);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .slide-counter { font-family: 'Bebas Neue', cursive; font-size: 1.3rem; color: var(--mh-grey); }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .slide { padding: 25px 20px 180px 20px; }
+      header, footer { padding: 10px 15px; }
+      .nav-panel { display: none; }
+      h1 { font-size: 2.5rem; }
+      .vo-container { width: 95%; bottom: 65px; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-texture"></div>
+
+  <div id="deck">
+    <header>
+      <div class="logo">MONEY <span>HEIST</span></div>
+      <div class="nav-panel" id="nav-dots">
+        <!-- Buttons injected by JS -->
+      </div>
+    </header>
+
+    <main id="slides-container">
+
+      <!-- SLIDE 0: DISCLAIMER -->
+      <div class="slide active" data-title="Disclaimer" data-script="[VOICEOVER]: Please read this disclaimer carefully. This documentary presentation is an investigative compilation based entirely on public records—Companies House filings, Home Office sponsor registers, Indian MCA data, and public media. It is not a court verdict. All persons and entities named are presumed innocent unless proven otherwise in a court of law. This is for educational analysis of vulnerabilities in the UK immigration system.">
+        <div class="content-box" style="border: 2px solid var(--mh-red); background: rgba(229, 9, 20, 0.08); max-width: 900px; margin: auto; margin-top: 5vh;">
+          <h2 style="border:none; margin-bottom: 5px;">LEGAL NOTICE</h2>
+          <p class="subtitle" style="margin-bottom: 15px;">Research-Only Compilation File</p>
+          <ul>
+            <li><span class="highlight">Sources:</span> Derived strictly from public domains (Companies House, UK Sponsor Registers, Indian MCA, and mainstream news media).</li>
+            <li><span class="highlight">Presumption of Innocence:</span> All entities and persons named are presumed innocent until proven guilty.</li>
+            <li><span class="highlight">Purpose:</span> Educational, analytical, and public-interest discussion on visa sponsorship vulnerabilities.</li>
+            <li><span class="highlight">Not Legal Advice:</span> Victims must consult qualified legal counsel and verify facts via official records.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- SLIDE 1: TITLE -->
+      <div class="slide" data-title="Title" data-script="[VOICEOVER]: Welcome to the Nandu's World Saga. On the surface, a picture-perfect Telugu family vlogging their dream life in the UK. But scratch beneath the YouTube fame, and you uncover a sprawling network of micro-companies, shell entities, and allegations of massive visa exploitation. This is how the system is allegedly played.">
+        <div style="text-align: center; margin: auto;">
+          <h1>MONEY HEIST</h1>
+          <h2 style="color: var(--mh-white); border: none; font-size: clamp(2.5rem, 5vw, 4.5rem);">THE <span class="highlight">NANDU'S WORLD</span> SAGA</h2>
+          <p class="subtitle" style="margin: 15px auto; font-size: 1.4rem;">Visas. YouTube Trust. Shell Companies.</p>
+        </div>
+      </div>
+
+      <!-- SLIDE 2: MODUS OPERANDI -->
+      <div class="slide" data-title="Modus Operandi" data-script="[VOICEOVER]: Every heist needs a hook. Here, it's social capital. The 'Nandu's World' channel broadcasts an aspirational UK lifestyle, building deep trust with the Andhra-Telangana diaspora. Once trust is established, the pitch is made: guaranteed UK jobs and visa sponsorships. The alleged cost? 15 to 20 Lakh rupees for a 'backdoor' ticket to Britain. But for many, the Certificates of Sponsorship turn out to be a mirage.">
+        <h2>THE MODUS OPERANDI</h2>
+        <p class="subtitle">How social capital is weaponized to bypass standard scrutiny.</p>
+        <div class="grid-2">
+          <div class="content-box" style="margin-bottom: 0;">
+            <h3>Phase 1: Infiltrating Trust</h3>
+            <ul>
+              <li><span class="highlight">The Persona:</span> A relatable, middle-class Telugu family living the UK dream.</li>
+              <li><span class="highlight">The Medium:</span> "Nandu's World" YouTube channel — vlogging food, schooling, and lifestyle.</li>
+              <li><span class="highlight">The Result:</span> Viewers bypass standard due diligence, blindly trusting the "local experts".</li>
+            </ul>
+          </div>
+          <div class="content-box" style="margin-bottom: 0;">
+            <h3>Phase 2: The Bait & Hook</h3>
+            <ul>
+              <li><span class="highlight">The Offer:</span> UK Job offers, Visa Renewals, and Certificates of Sponsorship (CoS).</li>
+              <li><span class="highlight">The Demand:</span> Alleged payments of ₹15–20 Lakhs for guaranteed entry.</li>
+              <li><span class="highlight">The Reality:</span> Migrants allegedly receive fake CoS, face unpaid salaries, or see their visas cancelled shortly after arrival.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 3: INDIA FRONT -->
+      <div class="slide" data-title="C1: Destiny (India)" data-script="[VOICEOVER]: The operation needs a local funnel. Enter Destiny Overseas Educational & Immigration Consultancy. Incorporated in Guntur in February 2021, directed by Jhansi Lakshmi Jagarlamudi and Sudhavani Anne. This is the Indian storefront. It acts as the collection point, reeling in vulnerable students and workers via social media ads, allegedly taking massive fees without the mandatory Emigration Act licenses.">
+        <h2>THE INDIAN FUNNEL</h2>
+        <p class="subtitle">Company 1: The local collection and recruitment entity in Andhra Pradesh.</p>
+
+        <div class="content-box">
+          <div class="stamp">FRONT-END</div>
+          <h3>DESTINY OVERSEAS EDUCATIONAL & IMMIGRATION CONSULTANCY PVT LTD</h3>
+
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-date">24 FEB 2021</div>
+              <div class="tl-desc"><span class="highlight">Incorporation.</span> Registered in Vidya Nagar, Guntur, AP, India.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">DIRECTORSHIPS</div>
+              <div class="tl-desc">Jhansi Lakshmi Jagarlamudi (Managing Director) & Sudhavani Anne (Director) take the helm, solidifying the family link.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">THE OPERATION</div>
+              <div class="tl-desc">Authorized capital of ₹10 Lakh. Operates as an education & migration consultancy. Uses WhatsApp and Facebook to funnel local aspirants toward UK promises.</div>
+            </div>
+          </div>
+        </div>
+        <div class="source-strip">
+          <strong>SOURCE INTEL:</strong> 
+          <a href="https://www.mca.gov.in" target="_blank">MCA India Portal</a>
+          <a href="https://www.zaubacorp.com" target="_blank">ZaubaCorp</a>
+        </div>
+      </div>
+
+      <!-- SLIDE 4: CLOUDSERVE & RECRUITMENT -->
+      <div class="slide" data-title="C2 & C3: Recruitment" data-script="[VOICEOVER]: Back in the UK, the corporate web begins. First, Cloudserve Technologies in late 2021, an IT front. Then, the crown jewel for hiring: The Destiny Recruitment and Staffing Solutions Ltd in March 2022. Both classified as micro-entities. Destiny Recruitment secures a sponsor license to issue visas. But look at the books: negative net assets of forty thousand pounds. Today? That sponsor license has been stripped or expired.">
+        <h2>UK: THE RECRUITMENT FRONT</h2>
+        <p class="subtitle">Companies 2 & 3: Setting up the corporate structures required to apply for Home Office licenses.</p>
+
+        <div class="grid-2">
+          <div class="content-box" style="margin-bottom:0;">
+            <h3>CLOUDSERVE TECHNOLOGIES LTD</h3>
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-date">12 OCT 2021</div>
+                <div class="tl-desc">Incorporated in Chelmsford. IT/Software Sector.</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-date">OFFICERS</div>
+                <div class="tl-desc">Madhukar Jagarlamudi (Director & PSC).</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-date">STATUS</div>
+                <div class="tl-desc">Micro company. Establishes the initial UK corporate footprint.</div>
+              </div>
+            </div>
+            <div class="source-strip" style="margin-top:10px; padding: 5px;">
+              <a href="https://find-and-update.company-information.service.gov.uk/company/13675494" target="_blank">CH: 13675494</a>
+            </div>
+          </div>
+
+          <div class="content-box" style="margin-bottom:0;">
+            <div class="stamp" style="font-size: 1rem;">LICENCE REMOVED</div>
+            <h3>THE DESTINY RECRUITMENT & STAFFING LTD</h3>
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-date">11 MAR 2022</div>
+                <div class="tl-desc">Incorporated. Sector: 78109 (Employment Placement).</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-date">FINANCIALS (MAR '24)</div>
+                <div class="tl-desc">Assets: £3.1k | Liabilities: £43.5k. <span style="color:#ff4d4d; font-weight:bold;">Negative Net Assets: ~£40k.</span></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-date">SPONSOR RECORD</div>
+                <div class="tl-desc">Public mirrors show status as <span class="highlight">"Expired or Removed."</span></div>
+              </div>
+            </div>
+            <div class="source-strip" style="margin-top:10px; padding: 5px;">
+              <a href="https://find-and-update.company-information.service.gov.uk/company/13971906" target="_blank">CH: 13971906</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 5: HEALTHCARE -->
+      <div class="slide" data-title="C4: Smile Healthcare" data-script="[VOICEOVER]: The UK Care sector is the ultimate target for visa sponsors. In October 2022, Smile Healthcare Services Ltd is born in Colchester. Directed by the couple, though Rama resigns in July 2024. Despite having negative net assets and operating as a micro-entity shell, it secures a Skilled Worker Sponsor license. It remains listed as active, a critical node in their ability to issue Certificates of Sponsorship.">
+        <h2>UK: THE HEALTHCARE FRONT</h2>
+        <p class="subtitle">Company 4: Exploiting the high demand and visa allocations in the UK Care Sector.</p>
+
+        <div class="content-box">
+          <div class="stamp" style="color: #2ecc71; border-color: #2ecc71;">ACTIVE SPONSOR</div>
+          <h3>SMILE HEALTHCARE SERVICES LTD</h3>
+
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-date">17 OCT 2022</div>
+              <div class="tl-desc"><span class="highlight">Incorporation.</span> Registered in Colchester. SIC: Health & Residential Care Placement.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">LEADERSHIP SHUFFLE</div>
+              <div class="tl-desc">Rama Nandana Anne acts as director until her resignation on 9 July 2024. Madhukar Jagarlamudi remains active PSC.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">FINANCIAL REALITY (OCT '23)</div>
+              <div class="tl-desc">Micro-entity accounts reveal total assets of £4.8k against liabilities of £15.7k. <span style="color:#ff4d4d; font-weight:bold;">Net Assets: -£11k.</span> A thinly capitalized shell.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">SPONSORSHIP STATUS</div>
+              <div class="tl-desc">Appears on public registers as an <span class="highlight">Active Skilled Worker Sponsor</span>, giving them ongoing power to issue CoS.</div>
+            </div>
+          </div>
+        </div>
+        <div class="source-strip">
+          <strong>SOURCE INTEL:</strong> 
+          <a href="https://find-and-update.company-information.service.gov.uk/company/14421828" target="_blank">CH: 14421828</a>
+          <a href="https://worksponsors.co.uk/company/smile-healthcare-services-ltd" target="_blank">Sponsor Mirror Profile</a>
+        </div>
+      </div>
+
+      <!-- SLIDE 6: HOSPITALITY -->
+      <div class="slide" data-title="C5 & C6: Hospitality" data-script="[VOICEOVER]: When one license falls, another must rise. Enter the hospitality carousel. Nandu's Kitchen is set up in May 2023. By July 2024, it gets a sponsor license. But the Home Office catches on, revoking the license on March 17, 2026. Their accounts are currently overdue. Undeterred, they incorporate Nandu's Cafe and Chicken on the Wheels in quick succession. A classic pattern: burning through micro-companies to continually hunt for fresh visa quotas.">
+        <h2>UK: THE HOSPITALITY CAROUSEL</h2>
+        <p class="subtitle">Companies 5, 6 & 7: A rapid succession of food micro-entities to hunt for fresh licenses.</p>
+
+        <div class="grid-2">
+          <div class="content-box" style="margin-bottom:0;">
+            <div class="stamp" style="font-size: 1rem;">LICENCE REVOKED</div>
+            <h3>NANDU'S KITCHEN LTD</h3>
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-date">04 MAY 2023</div>
+                <div class="tl-desc">Incorporated. Directors: Madhukar & Rama.</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-date">01 JUL 2024</div>
+                <div class="tl-desc">Sponsorship Activity: First recorded as a Skilled Worker sponsor.</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-date">17 MAR 2026</div>
+                <div class="tl-desc"><span style="color:#ff4d4d; font-weight:bold;">Sponsor Licence Removed.</span> Company accounts currently marked as overdue by Companies House.</div>
+              </div>
+            </div>
+            <div class="source-strip" style="margin-top:10px; padding: 5px;">
+              <a href="https://find-and-update.company-information.service.gov.uk/company/14846282" target="_blank">CH: 14846282</a>
+            </div>
+          </div>
+
+          <div class="content-box" style="margin-bottom:0;">
+            <h3>THE SUCCESSORS</h3>
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-date">OCT 2024: NANDU'S CAFE LTD</div>
+                <div class="tl-desc">Incorporated in Colchester. Rama resigns around May 2026. No public sponsor record found yet.</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-date">MAY 2025: CHICKEN ON THE WHEELS LTD</div>
+                <div class="tl-desc">Madhukar registers another food outlet at the exact same Colchester address. A classic backup shell strategy.</div>
+              </div>
+            </div>
+            <div class="source-strip" style="margin-top:10px; padding: 5px;">
+              <a href="https://find-and-update.company-information.service.gov.uk/company/15997217" target="_blank">CH: 15997217</a>
+              <a href="https://find-and-update.company-information.service.gov.uk/company/16525982" target="_blank">CH: 16525982</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 7: LAW INDIA -->
+      <div class="slide" data-title="Law: India" data-script="[VOICEOVER]: The legal net is tightening. In India, the framework is brutal for this kind of fraud. Under the Bharatiya Nyaya Sanhita Section 318, deceiving victims to hand over 20 Lakh rupees is a severe cheating offense. Combine that with the Emigration Act of 1983, which makes recruiting for overseas jobs without a valid license a direct criminal act. Add forgery and digital fraud to the mix, and the charge-sheet writes itself.">
+        <h2>LAW VS SCAM: INDIAN FRAMEWORK</h2>
+        <div class="content-box">
+          <div class="stamp" style="border-color:#fff; color:#fff;">LEGAL MATRIX</div>
+          <div class="timeline" style="border-color: #fff;">
+            <div class="tl-item">
+              <div class="tl-date" style="color: #fff;">BNS SECTION 318 (CHEATING)</div>
+              <div class="tl-desc">Replaces the old IPC 420. Criminalizes deception with fraudulent intent that induces a victim to deliver property or money. Taking ₹15-20L for a non-existent job squarely fits this statute. <br><span style="color:#ff4d4d; font-weight:bold; display:inline-block; margin-top:5px;">MAX PENALTY: Up to 7 years imprisonment + Fine.</span></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date" style="color: #fff;">EMIGRATION ACT 1983 (SEC 24)</div>
+              <div class="tl-desc">Sections 10, 16, & 24. Recruiting Indian citizens for overseas employment without a valid Registration Certificate from the Protector of Emigrants (PoE) is a direct criminal offense. <br><span style="color:#ff4d4d; font-weight:bold; display:inline-block; margin-top:5px;">MAX PENALTY: Up to 2 years imprisonment + Fine.</span></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date" style="color: #fff;">FORGERY & I.T. ACT</div>
+              <div class="tl-desc">Fabricating false Certificates of Sponsorship (BNS forgery). Executing the misrepresentation digitally via YouTube and WhatsApp triggers IT Act Sec 66D. <br><span style="color:#ff4d4d; font-weight:bold; display:inline-block; margin-top:5px;">MAX PENALTY: Up to 7 years imprisonment (Forgery) & 3 years + Fine (IT Act).</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 8: LAW UK -->
+      <div class="slide" data-title="Law: UK" data-script="[VOICEOVER]: In the UK, the Home Office and financial authorities take the baton. The Fraud Act of 2006 covers the false representation of non-existent jobs. But the real danger lies in POCA—the Proceeds of Crime Act. If illicit victim fees from India are funneled through these UK cafe and recruitment accounts, it becomes full-blown money laundering. Furthermore, a new 2026 law explicitly criminalizes the advertising and selling of false visa sponsorships.">
+        <h2>LAW VS SCAM: UK FRAMEWORK</h2>
+        <div class="content-box">
+          <div class="stamp" style="border-color:#fff; color:#fff;">LEGAL MATRIX</div>
+          <div class="timeline" style="border-color: #fff;">
+            <div class="tl-item">
+              <div class="tl-date" style="color: #fff;">FRAUD ACT 2006 (SECTION 2)</div>
+              <div class="tl-desc">Fraud by false representation. Dishonestly making representations about available sponsored jobs intending to make a financial gain. <br><span style="color:#ff4d4d; font-weight:bold; display:inline-block; margin-top:5px;">MAX PENALTY: Up to 10 years imprisonment + Unlimited Fine.</span></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date" style="color: #fff;">NEW SPONSORSHIP OFFENCE (2026)</div>
+              <div class="tl-desc">A new standalone criminal offence for advertising the sale of false visa sponsorships, targeting those who treat the CoS system as a commodity. <br><span style="color:#ff4d4d; font-weight:bold; display:inline-block; margin-top:5px;">MAX PENALTY: Unlimited Fine + Custodial Sentences.</span></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date" style="color: #fff;">PROCEEDS OF CRIME ACT 2002 (POCA)</div>
+              <div class="tl-desc">Sec 327, 328, 329: Concealing, transferring, or acquiring criminal property. If victim fees are funneled through the UK cafe/recruitment accounts, it triggers severe money-laundering charges and asset freezing. <br><span style="color:#ff4d4d; font-weight:bold; display:inline-block; margin-top:5px;">MAX PENALTY: Up to 14 years imprisonment + Unlimited Fine.</span></div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date" style="color: #fff;">IMMIGRATION OFFENCES</div>
+              <div class="tl-desc">Breaching Home Office duties by issuing CoS without genuine vacancies leads to mandatory license revocation, as seen with Nandu's Kitchen. <br><span style="color:#ff4d4d; font-weight:bold; display:inline-block; margin-top:5px;">MAX PENALTY: Up to 14 years imprisonment (Facilitating Illegal Migration) + Corporate Bans.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 9: JUSTICE ROADMAP -->
+      <div class="slide" data-title="The Roadmap" data-script="[VOICEOVER]: So how do the victims fight back? It's a dual-front war. In India, it starts with an FIR and verification by the Protector of Emigrants, leading to a police charge-sheet and potential asset attachment by the Enforcement Directorate. In the UK, reports to Action Fraud trigger Home Office compliance sweeps, license revocations, and ultimately, a financial investigation tracking every penny moved through these micro-entities.">
+        <h2>THE JUSTICE ROADMAP</h2>
+        <p class="subtitle">The step-by-step operational flow once victims mobilize across borders.</p>
+        <div class="grid-2">
+          <div class="content-box" style="border-left-color: #2ecc71; margin-bottom: 0;">
+            <h3 style="color: #2ecc71;">India Enforcement Path</h3>
+            <ol style="margin-left: 15px; line-height: 1.8; margin-top: 15px;">
+              <li><strong>FIR Filing:</strong> Victims lodge complaints at local stations (e.g., Ibrahimpatnam) citing BNS 318.</li>
+              <li><strong>PoE Verification:</strong> Ministry of External Affairs verifies the unregistered agency status.</li>
+              <li><strong>Evidence Collation:</strong> Police acquire digital trails (WhatsApp, Bank RTGS/NEFT to Destiny Overseas).</li>
+              <li><strong>Charge-sheet & Attachment:</strong> Trial proceeds; ED may attach properties if money laundering is proven.</li>
+            </ol>
+          </div>
+
+          <div class="content-box" style="border-left-color: #3498db; margin-bottom: 0;">
+            <h3 style="color: #3498db;">UK Enforcement Path</h3>
+            <ol style="margin-left: 15px; line-height: 1.8; margin-top: 15px;">
+              <li><strong>Action Fraud / UKVI:</strong> Reports logged by victims inside the UK regarding sham employment.</li>
+              <li><strong>Compliance Inspection:</strong> Home Office investigates payroll, PAYE records, and genuine vacancy rules.</li>
+              <li><strong>Licence Revocation:</strong> Immediate removal of sponsor status (already active against some entities).</li>
+              <li><strong>POCA Investigation:</strong> Financial regulators trace the inflow of funds, leading to asset freezes and prosecution.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 10: LIMITATIONS -->
+      <div class="slide" data-title="Limitations" data-script="[VOICEOVER]: A final note on the evidence. This presentation relies strictly on what is visible to the public. Micro-entity accounts at Companies House hide detailed revenue and cashflow data. Exact sponsor grant and removal dates are partially obscured by third-party mirrors. The full truth—every bank transfer, every hidden communication—requires formal court subpoenas. But the public footprint alone reveals a staggering pattern.">
+        <h2>SOURCE NOTES & LIMITATIONS</h2>
+        <p class="subtitle">Understanding the boundaries of public-source intelligence.</p>
+        <div class="content-box">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-date">EXACT SPONSOR DATES</div>
+              <div class="tl-desc">Public mirrors give a clear first-recorded and removed date for <em>Nandu's Kitchen</em>, but not equivalent exact dates for Destiny Recruitment or Smile Healthcare.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">MICRO-ACCOUNTS LIMITATION</div>
+              <div class="tl-desc">Most Companies House filings here are micro-entity accounts. They legally expose only basic balance-sheet data (assets/liabilities), hiding full revenue, expense, payroll, or cashflow details.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-date">THE UNSEEN TRAIL</div>
+              <div class="tl-desc">Personal bank accounts, WhatsApp histories, and actual CoS documents remain private. Complete financial trailing requires formal law enforcement subpoenas under POCA and Indian jurisdiction.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- VOICEOVER PANEL -->
+    <div class="vo-container" id="vo-panel">
+      <div class="vo-label">
+        <span><span style="font-size: 0.9em; margin-right: 8px;">🎤</span> DIRECTOR'S SCRIPT</span>
+        <span class="vo-close" id="vo-close">✖ CLOSE</span>
+      </div>
+      <div class="vo-text" id="vo-text">
+        <!-- Script injected via JS based on active slide -->
+      </div>
+    </div>
+
+    <footer style="position: relative;">
+      <div class="progress-bar" id="progress-bar"></div>
+      <div class="footer-left">
+        <button class="btn-vo-toggle" id="btn-vo-toggle">🎧 TOGGLE SCRIPT</button>
+        <div class="slide-counter"><span id="curr-slide">1</span> / <span id="total-slides">11</span></div>
+      </div>
+      <div class="controls">
+        <button id="btn-prev">◀ PREV</button>
+        <button id="btn-next">NEXT ▶</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const navPanel = document.getElementById('nav-dots');
+    const progressBar = document.getElementById('progress-bar');
+    const currText = document.getElementById('curr-slide');
+    const totalText = document.getElementById('total-slides');
+
+    // Voiceover elements
+    const voPanel = document.getElementById('vo-panel');
+    const voToggleBtn = document.getElementById('btn-vo-toggle');
+    const voCloseBtn = document.getElementById('vo-close');
+    const voText = document.getElementById('vo-text');
+    let voActive = false;
+
+    let currentSlide = 0;
+    totalText.innerText = slides.length;
+
+    // Initialize Navigation Buttons
+    slides.forEach((slide, index) => {
+      const btn = document.createElement('button');
+      btn.className = 'nav-btn';
+      if(index === 0) btn.classList.add('active');
+      btn.innerText = slide.getAttribute('data-title') || (index + 1);
+      btn.addEventListener('click', () => goToSlide(index));
+      navPanel.appendChild(btn);
+    });
+
+    const navButtons = document.querySelectorAll('.nav-btn');
+
+    function updateUI() {
+      slides.forEach((slide, index) => {
+        if(index === currentSlide) {
+          slide.classList.add('active');
+          slide.style.zIndex = 5;
+          // Update VO script
+          const script = slide.getAttribute('data-script');
+          voText.innerHTML = script ? script : "<em>[No script available for this slide]</em>";
+        } else {
+          slide.classList.remove('active');
+          slide.style.zIndex = 1;
+        }
+      });
+
+      navButtons.forEach((btn, index) => {
+        if(index === currentSlide) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      currText.innerText = currentSlide + 1;
+      const progress = ((currentSlide + 1) / slides.length) * 100;
+      progressBar.style.width = `${progress}%`;
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      updateUI();
+    }
+
+    btnNext.addEventListener('click', () => {
+      if(currentSlide < slides.length - 1) {
+        currentSlide++;
+        updateUI();
+      }
+    });
+
+    btnPrev.addEventListener('click', () => {
+      if(currentSlide > 0) {
+        currentSlide--;
+        updateUI();
+      }
+    });
+
+    // Voiceover Toggle Logic
+    function toggleVO() {
+      voActive = !voActive;
+      if(voActive) {
+        voPanel.classList.add('active');
+        voToggleBtn.classList.add('active');
+        voToggleBtn.innerHTML = '🎧 SCRIPT ON';
+      } else {
+        voPanel.classList.remove('active');
+        voToggleBtn.classList.remove('active');
+        voToggleBtn.innerHTML = '🎧 TOGGLE SCRIPT';
+      }
+    }
+    voToggleBtn.addEventListener('click', toggleVO);
+    voCloseBtn.addEventListener('click', () => { if(voActive) toggleVO(); });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'ArrowRight' || e.key === 'Space') {
+        if(currentSlide < slides.length - 1) { currentSlide++; updateUI(); }
+      } else if (e.key === 'ArrowLeft') {
+        if(currentSlide > 0) { currentSlide--; updateUI(); }
+      } else if (e.key === 'v' || e.key === 'V') {
+        toggleVO(); // Quick toggle script with 'V'
+      }
+    });
+
+    // Init UI
+    updateUI();
+  </script>
+</body>
+</html>
